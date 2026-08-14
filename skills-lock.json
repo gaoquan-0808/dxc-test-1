@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "skills": {
+    "bug-investigator": {
+      "source": "MageByte-Zero/spec-superflow",
+      "sourceType": "github",
+      "skillPath": "skills/bug-investigator/SKILL.md",
+      "computedHash": "cd328e57a8d087a29fb88d80481cf01122bd7ad8215216497ab0b72d7a38fb47"
+    },
+    "build-executor": {
+      "source": "MageByte-Zero/spec-superflow",
+      "sourceType": "github",
+      "skillPath": "skills/build-executor/SKILL.md",
+      "computedHash": "3d52f4f4a533a1d8faf507f333f8aecacf8a1affc64269ad115c28aeb03d0134"
+    },
+    "code-reviewer": {
+      "source": "MageByte-Zero/spec-superflow",
+      "sourceType": "github",
+      "skillPath": "skills/code-reviewer/SKILL.md",
+      "computedHash": "2a4147729408571de606d092ea28e34c4f22a063209f4c29348331feef8bad17"
+    },
+    "contract-builder": {
+      "source": "MageByte-Zero/spec-superflow",
+      "sourceType": "github",
+      "skillPath": "skills/contract-builder/SKILL.md",
+      "computedHash": "30c491964554daeb1ec5764a9a1e2a2b12e10bfe339ac5d12ff8c9f892409bfb"
+    },
+    "need-explorer": {
+      "source": "MageByte-Zero/spec-superflow",
+      "sourceType": "github",
+      "skillPath": "skills/need-explorer/SKILL.md",
+      "computedHash": "9d5e01586c3cbcb9e8ad632fed5ef82a87e3a1d47d2f0f1e636ffe5fa169597e"
+    },
+    "release-archivist": {
+      "source": "MageByte-Zero/spec-superflow",
+      "sourceType": "github",
+      "skillPath": "skills/release-archivist/SKILL.md",
+      "computedHash": "c4e3cf88ca6caa21a9e27be48b25dde6761b42290c4b87141c39f7ca79a5583c"
+    },
+    "spec-merger": {
+      "source": "MageByte-Zero/spec-superflow",
+      "sourceType": "github",
+      "skillPath": "skills/spec-merger/SKILL.md",
+      "computedHash": "4f3415fd5fb8cd462484674656b6f084c96fc4af0f92c2e9b423d69b82ed4ff9"
+    },
+    "spec-writer": {
+      "source": "MageByte-Zero/spec-superflow",
+      "sourceType": "github",
+      "skillPath": "skills/spec-writer/SKILL.md",
+      "computedHash": "5f4a99ea38297522f59a352be5ae92e4794ff3eb35722fac3609687b9bf05a33"
+    },
+    "workflow-start": {
+      "source": "MageByte-Zero/spec-superflow",
+      "sourceType": "github",
+      "skillPath": "skills/workflow-start/SKILL.md",
+      "computedHash": "ef1899f0c40ad6aea0714e7575f0cea3ef3ac0ad27149983eed2a9c6d14ad981"
+    }
+  }
+}

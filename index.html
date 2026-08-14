@@ -1,0 +1,232 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>COBOL COPYBOOK 解析工具</title>
+    <style>
+      :root {
+        --bg: #eef3f8;
+        --panel: #ffffff;
+        --line: #dfe7f2;
+        --text: #1f2937;
+        --muted: #5b6b7e;
+        --accent: #1f5fe5;
+        --ok: #1f7a6e;
+        --warn: #c7781d;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 18px auto;
+        padding: 0 16px 28px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.8rem;
+        font-weight: 700;
+      }
+      .sub {
+        color: var(--muted);
+        margin-bottom: 16px;
+        font-size: 0.95rem;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      }
+      .drop-zone {
+        border: 1px dashed #bfd3ff;
+        background: #f9fbff;
+      }
+      .drop-zone.dragging {
+        border-color: var(--accent);
+        background: #edf4ff;
+      }
+      .single-input-panel {
+        margin-bottom: 14px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 260px;
+        resize: vertical;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font-size: 13px;
+        font-family: Consolas, monospace;
+        padding: 12px;
+        background: #fbfcff;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+        justify-content: flex-start;
+      }
+      button {
+        position: relative;
+        z-index: 1;
+        pointer-events: auto;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 13px;
+        cursor: pointer;
+        color: white;
+        background: var(--accent);
+        transition: opacity 0.15s ease;
+      }
+      button:hover { opacity: 0.96; }
+      .secondary { background: var(--ok); }
+      .warning { background: var(--warn); }
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .card {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .card strong {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-bottom: 6px;
+        letter-spacing: 0.02em;
+      }
+      .card .value {
+        font-size: 26px;
+        font-weight: 700;
+      }
+      .toolbar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 10px;
+      }
+      .filter-input {
+        width: min(260px, 100%);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        background: white;
+      }
+      th, td {
+        border: 1px solid var(--line);
+        padding: 8px 10px;
+        text-align: left;
+        font-size: 12px;
+        vertical-align: top;
+      }
+      th {
+        background: #f3f7ff;
+      }
+      .small-note {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 10px;
+        line-height: 1.5;
+      }
+      pre {
+        margin-top: 16px;
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 14px;
+        white-space: pre-wrap;
+        overflow: auto;
+      }
+      @media (max-width: 900px) {
+        .actions { flex-direction: column; align-items: stretch; }
+        h1 { font-size: 1.5rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>COBOL COPYBOOK 解析工具</h1>
+      <div class="sub">可直接双击打开，本地解析 copybook，并显示每个字段的起始位置、大小和定义。</div>
+
+      <div class="panel single-input-panel drop-zone" id="copybookPanel">
+        <h3>COBOL / COPYBOOK 輸入</h3>
+        <textarea id="source">01 MAIN-REC.
+   03 V1 PIC X(2).
+   COPY SUBREC.
+   03 V3 PIC 9(4).
+=== COPYBOOK ===
+01 SUBREC.
+   03 SUB-A PIC X(5).
+   03 SUB-B PIC 9(4) COMP-3.
+</textarea>
+        <div class="actions">
+          <button type="button" class="warning" id="clearSource">清空輸入</button>
+          <button type="button" class="secondary" id="loadSample">載入範例</button>
+          <button type="button" id="openFile">打开文件</button>
+        </div>
+        <div class="small-note">可直接貼入主檔案內容，若有 COPYBOOK，請在內容中加入一行：<strong>=== COPYBOOK ===</strong>，之後的內容會被當作 COPYBOOK 檔案。</div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="compute">計算長度</button>
+      </div>
+
+      <div class="summary">
+        <div class="card">
+          <strong>總長度</strong>
+          <div class="value" id="totalValue">0</div>
+        </div>
+        <div class="card">
+          <strong>COPY 數量</strong>
+          <div class="value" id="copyValue">0</div>
+        </div>
+        <div class="card">
+          <strong>欄位數</strong>
+          <div class="value" id="fieldValue">0</div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top: 18px;">
+        <h3>欄位起始位置列表</h3>
+        <div class="toolbar">
+          <input id="fieldFilter" class="filter-input" type="text" placeholder="按字段名筛选" aria-label="按字段名筛选" />
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>欄位</th>
+              <th>大小</th>
+              <th>起始位置</th>
+              <th>結束位置</th>
+              <th>定義</th>
+            </tr>
+          </thead>
+          <tbody id="fieldTableBody"></tbody>
+        </table>
+      </div>
+
+      <pre id="output">等待計算...</pre>
+    </div>
+
+    <script src="./lib/cobol-length.browser.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
